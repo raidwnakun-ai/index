@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Menyatakan Perasaan 💝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Floating Hearts Background */
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 10s infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .emoji-display {
+            font-size: 5rem;
+            margin: 2rem 0;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .score {
+            font-size: 1.2rem;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        /* Confession Screen */
+        .confession-text {
+            font-size: 1.5rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 2rem 0;
+            line-height: 1.8;
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.05); }
+            50% { transform: scale(1); }
+        }
+
+        .final-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.6);
+        }
+
+        .no-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .no-btn:hover {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Happy Ending */
+        .happy-ending {
+            font-size: 3rem;
+            animation: celebrate 1s ease infinite;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            50% { transform: rotate(5deg) scale(1.1); }
+        }
+
+        .celebration-message {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 2rem 0;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Hearts Background -->
+    <div class="heart-bg" id="heartBg"></div>
+
+    <div class="game-container">
+        <!-- Start Screen -->
+        <div class="game-screen active" id="startScreen">
+            <h1>💝 Game Spesial Untukmu 💝</h1>
+            <div class="emoji-display">🎮</div>
+            <p class="question">Hai! Aku punya game seru nih...<br>Mau main?</p>
+            <div class="choices">
+                <button class="choice-btn" onclick="startGame()">Mulai Game! 🚀</button>
+            </div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="game-screen" id="question1">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 25%"></div>
+            </div>
+            <h1>Pertanyaan 1</h1>
+            <div class="emoji-display">🌟</div>
+            <p class="question">Menurutmu, apa yang paling penting dalam hidup?</p>
+            <div class="choices">
+                <button class="choice-btn" onclick="nextQuestion(2)">Kebahagiaan 😊</button>
+                <button class="choice-btn" onclick="nextQuestion(2)">Cinta ❤️</button>
+                <button class="choice-btn" onclick="nextQuestion(2)">Teman & Keluarga 👨‍👩‍👧</button>
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="game-screen" id="question2">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 50%"></div>
+            </div>
+            <h1>Pertanyaan 2</h1>
+            <div class="emoji-display">🎨</div>
+            <p class="question">Kalau boleh pilih, kamu lebih suka aktivitas apa?</p>
+            <div class="choices">
+                <button class="choice-btn" onclick="nextQuestion(3)">Jalan-jalan 🚶‍♀️</button>
+                <button class="choice-btn" onclick="nextQuestion(3)">Nonton Film 🎬</button>
+                <button class="choice-btn" onclick="nextQuestion(3)">Ngobrol Santai ☕</button>
+            </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="game-screen" id="question3">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%"></div>
+            </div>
+            <h1>Pertanyaan 3</h1>
+            <div class="emoji-display">🌈</div>
+            <p class="question">Kalau aku bilang kamu orang yang spesial, kamu bilang apa?</p>
+            <div class="choices">
+                <button class="choice-btn" onclick="nextQuestion(4)">Makasih! 😊</button>
+                <button class="choice-btn" onclick="nextQuestion(4)">Kamu juga spesial kok 💕</button>
+                <button class="choice-btn" onclick="nextQuestion(4)">Benarkah? 😳</button>
+            </div>
+        </div>
+
+        <!-- Question 4 - Final -->
+        <div class="game-screen" id="question4">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 100%"></div>
+            </div>
+            <h1>Pertanyaan Terakhir</h1>
+            <div class="emoji-display">💭</div>
+            <p class="question">Kalau ada yang suka sama kamu, kamu mau tau siapa?</p>
+            <div class="choices">
+                <button class="choice-btn" onclick="showConfession()">Mau tau dong! 👀</button>
+                <button class="choice-btn" onclick="showConfession()">Penasaran... 🤔</button>
+                <button class="choice-btn" onclick="showConfession()">Siapa tuh? 😮</button>
+            </div>
+        </div>
+
+        <!-- Confession Screen -->
+        <div class="game-screen" id="confessionScreen">
+            <div class="emoji-display">💝</div>
+            <p class="confession-text">
+                Sebenarnya...<br>
+                Aku sudah lama ingin bilang ini...<br><br>
+                <span style="font-size: 1.8rem;">Aku suka sama kamu! 💕</span>
+            </p>
+            <p class="question" style="font-size: 1.2rem; margin-top: 2rem;">
+                Aku tau ini mendadak, tapi...<br>
+                Mau gak jadi pacar aku? 🥺
+            </p>
+            <div class="final-buttons">
+                <button class="yes-btn" onclick="yesResponse()">Iya! ❤️</button>
+                <button class="no-btn" onclick="noResponse()">Tidak</button>
+            </div>
+        </div>
+
+        <!-- No Response Screen -->
+        <div class="game-screen" id="noScreen">
+            <div class="emoji-display">🥺</div>
+            <p class="question">
+                Yakin nih nolak? 😢<br>
+                Coba dipikir lagi deh...
+            </p>
+            <div class="final-buttons">
+                <button class="yes-btn" onclick="yesResponse()">OK, Iya deh! 💕</button>
+                <button class="no-btn" onclick="noResponseAgain()">Masih tidak...</button>
+            </div>
+        </div>
+
+        <!-- Second No Response -->
+        <div class="game-screen" id="noScreen2">
+            <div class="emoji-display">😭</div>
+            <p class="question">
+                Please... 🥺<br>
+                Aku serius lho...<br>
+                Aku janji bakal baik sama kamu!
+            </p>
+            <div class="final-buttons">
+                <button class="yes-btn" onclick="yesResponse()">Oke, Yes! 💖</button>
+                <button class="no-btn" onclick="forceYes()" style="font-size: 0.8rem; opacity: 0.5;">Tidak (Tombol rusak)</button>
+            </div>
+        </div>
+
+        <!-- Happy Ending -->
+        <div class="game-screen" id="happyEnding">
+            <div class="happy-ending">🎉💕🎊</div>
+            <p class="celebration-message">
+                Yeay! Kamu bilang iya! 🥳
+            </p>
+            <p class="question">
+                Makasih ya udah mau jadi pacar aku! 💝<br>
+                Aku bakal jaga kamu baik-baik kok! 🥰
+            </p>
+            <div class="emoji-display">😍💑💖</div>
+            <button class="yes-btn" onclick="location.reload()" style="margin-top: 2rem;">
+                Main Lagi 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Create floating hearts
+        function createFloatingHearts() {
+            const heartBg = document.getElementById('heartBg');
+            const hearts = ['💕', '💖', '💗', '💝', '❤️', '💘'];
+            
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                heartBg.appendChild(heart);
+            }
+        }
+
+        createFloatingHearts();
+
+        // Game Functions
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.game-screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            showScreen('question1');
+        }
+
+        function nextQuestion(questionNum) {
+            showScreen('question' + questionNum);
+        }
+
+        function showConfession() {
+            showScreen('confessionScreen');
+        }
+
+        function yesResponse() {
+            showScreen('happyEnding');
+            // Create heart explosion effect
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    createCelebrationHeart();
+                }, i * 100);
+            }
+        }
+
+        function noResponse() {
+            showScreen('noScreen');
+        }
+
+        function noResponseAgain() {
+            showScreen('noScreen2');
+        }
+
+        function forceYes() {
+            alert('Maaf tombolnya rusak! 😅');
+            setTimeout(() => {
+                yesResponse();
+            }, 1000);
+        }
+
+        function createCelebrationHeart() {
+            const heart = document.createElement('div');
+            heart.style.position = 'fixed';
+            heart.style.fontSize = '2rem';
+            heart.textContent = ['💕', '💖', '💗', '💝', '❤️'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = '50%';
+            heart.style.pointerEvents = 'none';
+            heart.style.zIndex = '9999';
+            
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = 5 + Math.random() * 10;
+            const vx = Math.cos(angle) * velocity;
+            const vy = Math.sin(angle) * velocity;
+            
+            document.body.appendChild(heart);
+            
+            let x = parseFloat(heart.style.left);
+            let y = 50;
+            let opacity = 1;
+            
+            const animate = () => {
+                y += vy;
+                x += vx;
+                opacity -= 0.02;
+                
+                heart.style.left = x + '%';
+                heart.style.top = y + '%';
+                heart.style.opacity = opacity;
+                
+                if (opacity > 0) {
+                    requestAnimationFrame(animate);
+                } else {
+                    heart.remove();
+                }
+            };
+            
+            animate();
+        }
+
+        console.log('💝 Game Menyatakan Perasaan - Semoga berhasil! 💝');
+    </script>
+</body>
+</html>
